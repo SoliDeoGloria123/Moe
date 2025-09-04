@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🏪 Sistema de Gestión de Inventario - Demo Completa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #007AFF, #0056CC);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .login-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #007AFF;
+        }
+        button {
+            background: linear-gradient(135deg, #007AFF, #0056CC);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 5px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button.secondary {
+            background: linear-gradient(135deg, #34C759, #28A745);
+        }
+        button.danger {
+            background: linear-gradient(135deg, #FF3B30, #DC143C);
+        }
+        button.warning {
+            background: linear-gradient(135deg, #FF9500, #FF8C00);
+        }
+        .dashboard {
+            padding: 30px;
+            display: none;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9ff, #f0f4ff);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #e3e8ff;
+        }
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #007AFF;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .actions-section {
+            background: #f8f9fa;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 12px;
+        }
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .results {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .data-table th {
+            background-color: #f5f5f5;
+            font-weight: 600;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .user-info {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏪 Sistema de Gestión de Inventario</h1>
+            <p>Demo Completa con Dashboards por Roles</p>
+        </div>
+        
+        <!-- Sección de Login -->
+        <div class="login-section" id="loginSection">
+            <h2>🔐 Iniciar Sesión</h2>
+            <div class="grid">
+                <div>
+                    <h3>👑 Admin (Acceso Completo)</h3>
+                    <form id="adminForm">
+                        <div class="input-group">
+                            <label for="adminEmail">Usuario:</label>
+                            <input type="text" id="adminEmail" value="admin" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="adminPassword">Contraseña:</label>
+                            <input type="password" id="adminPassword" value="admin123" required>
+                        </div>
+                        <button type="submit">👑 Entrar como Admin</button>
+                    </form>
+                </div>
+                <div>
+                    <h3>📋 Coordinador (Acceso Limitado)</h3>
+                    <form id="coordForm">
+                        <div class="input-group">
+                            <label for="coordEmail">Usuario:</label>
+                            <input type="text" id="coordEmail" value="coordinador" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="coordPassword">Contraseña:</label>
+                            <input type="password" id="coordPassword" value="coord123" required>
+                        </div>
+                        <button type="submit" class="secondary">📋 Entrar como Coordinador</button>
+                    </form>
+                </div>
+            </div>
+            <div id="status" class="status"></div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard" id="dashboard">
+            <div class="user-info" id="userInfo"></div>
+            
+            <h2>📊 Estadísticas del Sistema</h2>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCategories">-</div>
+                    <div class="stat-label">📁 Categorías</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalSubcategories">-</div>
+                    <div class="stat-label">📂 Subcategorías</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalProducts">-</div>
+                    <div class="stat-label">📦 Productos</div>
+                </div>
+                <div class="stat-card" id="usersCard" style="display: none;">
+                    <div class="stat-value" id="totalUsers">-</div>
+                    <div class="stat-label">👥 Usuarios</div>
+                </div>
+            </div>
+
+            <div class="actions-section">
+                <h3>⚡ Acciones Disponibles</h3>
+                <div class="action-buttons" id="actionButtons">
+                    <button onclick="loadData('/categories', '📁 Categorías')">📁 Ver Categorías</button>
+                    <button onclick="loadData('/subcategories', '📂 Subcategorías')">📂 Ver Subcategorías</button>
+                    <button onclick="loadData('/products', '📦 Productos')">📦 Ver Productos</button>
+                    <button id="usersButton" onclick="loadData('/users', '👥 Usuarios')" style="display: none;" class="danger">👥 Gestionar Usuarios</button>
+                    <button onclick="showCreateModal('category')" class="secondary" id="createCategoryBtn" style="display: none;">➕ Crear Categoría</button>
+                    <button onclick="showCreateModal('product')" class="warning" id="createProductBtn" style="display: none;">➕ Crear Producto</button>
+                </div>
+            </div>
+
+            <button onclick="logout()" class="danger">🚪 Cerrar Sesión</button>
+            
+            <div id="results" class="results" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Modal para crear elementos -->
+    <div id="createModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Crear Elemento</h2>
+            <form id="createForm">
+                <div id="formFields"></div>
+                <button type="submit" class="secondary">✅ Crear</button>
+                <button type="button" onclick="closeModal()">❌ Cancelar</button>
+            </form>
+        </div>
+    </div>    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let token = null;
+        let currentUser = null;
+
+        // Función para mostrar notificación
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#4CAF50' : '#f44336'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 1000;
+                font-weight: 500;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Event listeners para los formularios
+        document.getElementById('adminForm').addEventListener('submit', (e) => handleLogin(e, 'admin'));
+        document.getElementById('coordForm').addEventListener('submit', (e) => handleLogin(e, 'coordinador'));
+        document.getElementById('createForm').addEventListener('submit', handleCreate);
+
+        async function handleLogin(e, expectedRole) {
+            e.preventDefault();
+            
+            const isAdmin = expectedRole === 'admin';
+            const email = document.getElementById(isAdmin ? 'adminEmail' : 'coordEmail').value;
+            const password = document.getElementById(isAdmin ? 'adminPassword' : 'coordPassword').value;
+            const status = document.getElementById('status');
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    token = data.data.token;
+                    currentUser = data.data.user;
+                    
+                    status.className = 'status success';
+                    status.style.display = 'block';
+                    status.innerHTML = `✅ ${data.message}<br>Bienvenido: ${currentUser.firstName || currentUser.username}`;
+                    
+                    showDashboard();
+                    await loadStats();
+                } else {
+                    status.className = 'status error';
+                    status.style.display = 'block';
+                    status.textContent = `❌ ${data.message}`;
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.style.display = 'block';
+                status.textContent = `❌ Error de conexión: ${error.message}`;
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            
+            const userInfo = document.getElementById('userInfo');
+            userInfo.innerHTML = `
+                <h3>👋 Bienvenido, ${currentUser.firstName || currentUser.username}!</h3>
+                <p><strong>Rol:</strong> ${currentUser.role === 'admin' ? '👑 Administrador' : '📋 Coordinador'}</p>
+                <p><strong>Email:</strong> ${currentUser.email}</p>
+                <p><strong>Usuario:</strong> ${currentUser.username}</p>
+            `;
+
+            // Mostrar/ocultar opciones según rol
+            if (currentUser.role === 'admin') {
+                document.getElementById('usersCard').style.display = 'block';
+                document.getElementById('usersButton').style.display = 'block';
+                document.getElementById('createCategoryBtn').style.display = 'block';
+                document.getElementById('createProductBtn').style.display = 'block';
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const [categoriesRes, subcategoriesRes, productsRes, usersRes] = await Promise.all([
+                    fetch(`${API_BASE}/categories`, { headers: { 'Authorization': `Bearer ${token}` }}),
+                    fetch(`${API_BASE}/subcategories`, { headers: { 'Authorization': `Bearer ${token}` }}),
+                    fetch(`${API_BASE}/products`, { headers: { 'Authorization': `Bearer ${token}` }}),
+                    currentUser.role === 'admin' ? 
+                        fetch(`${API_BASE}/users`, { headers: { 'Authorization': `Bearer ${token}` }}) : 
+                        Promise.resolve({ json: () => ({ success: true, data: [] }) })
+                ]);
+
+                const categories = await categoriesRes.json();
+                const subcategories = await subcategoriesRes.json();
+                const products = await productsRes.json();
+                const users = await usersRes.json();
+
+                document.getElementById('totalCategories').textContent = categories.success ? categories.data.length : '0';
+                document.getElementById('totalSubcategories').textContent = subcategories.success ? subcategories.data.length : '0';
+                document.getElementById('totalProducts').textContent = products.success ? products.data.length : '0';
+                
+                if (currentUser.role === 'admin') {
+                    document.getElementById('totalUsers').textContent = users.success ? users.data.length : '0';
+                }
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadData(endpoint, title) {
+            const results = document.getElementById('results');
+            results.style.display = 'block';
+            
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    const tableHtml = createTable(data.data, endpoint);
+                    results.innerHTML = `
+                        <h4>${title} (${data.data.length} elementos):</h4>
+                        ${tableHtml}
+                    `;
+                } else {
+                    results.innerHTML = `<h4>${title}</h4><p>No hay datos disponibles</p>`;
+                }
+            } catch (error) {
+                results.innerHTML = `<p style="color: red;">❌ Error: ${error.message}</p>`;
+            }
+        }
+
+        function createTable(data, endpoint) {
+            if (data.length === 0) return '<p>No hay datos</p>';
+            
+            const keys = Object.keys(data[0]);
+            const headerRow = keys.map(key => `<th>${key}</th>`).join('');
+            const rows = data.map(item => {
+                const cells = keys.map(key => {
+                    let value = item[key];
+                    if (typeof value === 'boolean') {
+                        value = value ? '✅ Sí' : '❌ No';
+                    } else if (typeof value === 'object' && value !== null) {
+                        value = JSON.stringify(value);
+                    }
+                    return `<td>${value || '-'}</td>`;
+                }).join('');
+                
+                const actions = currentUser.role === 'admin' ? 
+                    `<td>
+                        <button onclick="deleteItem('${endpoint}', '${item._id}')" class="danger" style="padding: 5px 10px; font-size: 12px;">🗑️ Eliminar</button>
+                    </td>` : '';
+                
+                return `<tr>${cells}${actions}</tr>`;
+            }).join('');
+            
+            const actionHeader = currentUser.role === 'admin' ? '<th>Acciones</th>' : '';
+            
+            return `
+                <table class="data-table">
+                    <thead><tr>${headerRow}${actionHeader}</tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        async function deleteItem(endpoint, id) {
+            if (!confirm('¿Estás seguro de que quieres eliminar este elemento?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('✅ Elemento eliminado correctamente');
+                    loadData(endpoint, 'Datos actualizados');
+                    loadStats();
+                } else {
+                    alert(`❌ Error: ${data.message}`);
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+
+        function showCreateModal(type) {
+            const modal = document.getElementById('createModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const formFields = document.getElementById('formFields');
+            
+            modalTitle.textContent = `Crear ${type === 'category' ? 'Categoría' : 'Producto'}`;
+            
+            if (type === 'category') {
+                formFields.innerHTML = `
+                    <div class="input-group">
+                        <label>Nombre:</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Descripción:</label>
+                        <textarea name="description" rows="3"></textarea>
+                    </div>
+                    <input type="hidden" name="type" value="category">
+                `;
+            } else {
+                formFields.innerHTML = `
+                    <div class="input-group">
+                        <label>Nombre:</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Descripción:</label>
+                        <textarea name="description" rows="3"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>Precio:</label>
+                        <input type="number" name="price" step="0.01" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Stock:</label>
+                        <input type="number" name="stock" required>
+                    </div>
+                    <input type="hidden" name="type" value="product">
+                `;
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        async function handleCreate(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const type = data.type;
+            delete data.type;
+            
+            const endpoint = type === 'category' ? '/categories' : '/products';
+            
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert(`✅ ${type === 'category' ? 'Categoría' : 'Producto'} creado correctamente`);
+                    closeModal();
+                    loadStats();
+                } else {
+                    alert(`❌ Error: ${result.message}`);
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('createModal').style.display = 'none';
+        }
+
+        function logout() {
+            if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+                token = null;
+                currentUser = null;
+                document.getElementById('loginSection').style.display = 'block';
+                document.getElementById('dashboard').style.display = 'none';
+                document.getElementById('status').style.display = 'none';
+                document.getElementById('results').style.display = 'none';
+                
+                // Limpiar formularios
+                document.getElementById('adminForm').reset();
+                document.getElementById('coordForm').reset();
+                document.getElementById('adminEmail').value = 'admin';
+                document.getElementById('adminPassword').value = 'admin123';
+                document.getElementById('coordEmail').value = 'coordinador';
+                document.getElementById('coordPassword').value = 'coord123';
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera de él
+        window.onclick = function(event) {
+            const modal = document.getElementById('createModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056CC;
+        }
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Gestión de Inventario</h1>
+            <p>Demo de conexión con el backend</p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="email">Email o Username:</label>
+                <input type="text" id="email" value="admin" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Contraseña:</label>
+                <input type="password" id="password" value="admin123" required>
+            </div>
+            
+            <button type="submit">Iniciar Sesión</button>
+        </form>
+        
+        <div id="status" class="status"></div>
+        
+        <div id="data" style="margin-top: 20px; display: none;">
+            <h3>✅ Conexión exitosa al backend</h3>
+            <h4>Datos disponibles:</h4>
+            <ul>
+                <li><button onclick="loadCategories()">📁 Cargar Categorías</button></li>
+                <li><button onclick="loadSubcategories()">📂 Cargar Subcategorías</button></li>
+                <li><button onclick="loadProducts()">📦 Cargar Productos</button></li>
+            </ul>
+            <div id="results"></div>
+        </div>    </div>
+
+    <script>
+        // Variables ya declaradas arriba, no redeclarar
+        
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const status = document.getElementById('status');
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    token = data.data.token;
+                    status.className = 'status success';
+                    status.style.display = 'block';
+                    status.innerHTML = `✅ ${data.message}<br>Usuario: ${data.data.user.username} (${data.data.user.role})`;
+                    document.getElementById('data').style.display = 'block';
+                } else {
+                    status.className = 'status error';
+                    status.style.display = 'block';
+                    status.textContent = `❌ ${data.message}`;
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.style.display = 'block';
+                status.textContent = `❌ Error de conexión: ${error.message}`;
+            }
+        });
+
+        async function loadCategories() {
+            await loadData('/categories', '📁 Categorías');
+        }
+
+        async function loadSubcategories() {
+            await loadData('/subcategories', '📂 Subcategorías');
+        }
+
+        async function loadProducts() {
+            await loadData('/products', '📦 Productos');
+        }
+
+        async function loadData(endpoint, title) {
+            const results = document.getElementById('results');
+            
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    results.innerHTML = `
+                        <h4>${title} (${data.data.length} elementos):</h4>
+                        <pre style="background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto;">
+                            ${JSON.stringify(data.data, null, 2)}
+                        </pre>
+                    `;
+                } else {
+                    results.innerHTML = `<p style="color: red;">❌ Error: ${data.message}</p>`;
+                }
+            } catch (error) {
+                results.innerHTML = `<p style="color: red;">❌ Error de conexión: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
